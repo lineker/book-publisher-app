@@ -1,0 +1,16 @@
+{
+  "name": "book-publisher-app",
+  "version": "1.0.0",
+  "description": "Generate print-ready interior PDFs for coloring books on Amazon KDP",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.5.0",
+    "pdf-lib": "^1.17.1",
+    "sharp": "^0.35.5"
+  }
+}

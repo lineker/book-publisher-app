@@ -1,0 +1,10 @@
+node_modules/
+output/*.pdf
+.DS_Store
+npm-debug.log*
+
+# Claude Code session data (plans, local state) — not app source
+.claude/
+
+# Source coloring-book images live on disk; large binaries bloat git history
+sample-pages/
