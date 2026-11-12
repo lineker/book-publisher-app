@@ -2,6 +2,7 @@
 
 const state = {
   items: [], // { id, file, url, info }
+  warnings: [], // book-level KDP compliance warnings from the server
 };
 
 const el = {
@@ -15,6 +16,7 @@ const el = {
   blankBacks: document.getElementById('blankBacks'),
   pageCount: document.getElementById('pageCount'),
   dpiSummary: document.getElementById('dpiSummary'),
+  complianceWarnings: document.getElementById('complianceWarnings'),
   generateBtn: document.getElementById('generateBtn'),
   status: document.getElementById('status'),
   noteTrim: document.getElementById('noteTrim'),
@@ -148,6 +150,14 @@ function updateSummary() {
 
   el.generateBtn.disabled = n === 0;
   el.noteTrim.textContent = el.trim.options[el.trim.selectedIndex].textContent.replace(/\s*\(.*\)/, '');
+
+  // Book-level KDP compliance warnings (page count, margin/gutter minimums).
+  el.complianceWarnings.innerHTML = '';
+  for (const w of state.warnings) {
+    const li = document.createElement('li');
+    li.textContent = '⚠ ' + w;
+    el.complianceWarnings.appendChild(li);
+  }
 }
 
 [el.trim, el.marginIn, el.gutterIn].forEach((n) =>
@@ -185,6 +195,7 @@ async function analyze() {
     data.images.forEach((info, i) => {
       if (state.items[i]) state.items[i].info = info;
     });
+    state.warnings = data.warnings || [];
     render();
   } catch (err) {
     el.status.textContent = 'Could not analyze images: ' + err.message;

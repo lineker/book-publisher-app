@@ -7,6 +7,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 import { analyze, effectiveDpi, isBelowMinDpi, MIN_DPI } from './lib/images.js';
 import { buildInteriorPdf } from './lib/pdf.js';
+import { complianceWarnings, minGutterForPages } from './lib/kdp.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -80,12 +81,22 @@ app.post('/api/analyze', async (req, res) => {
         warnBelow300: isBelowMinDpi(dpi),
       });
     }
-    res.json({ minDpi: MIN_DPI, images: results });
+    res.json({ minDpi: MIN_DPI, images: results, ...bookCompliance(opts, files.length) });
   } catch (err) {
     console.error(err);
     if (!res.headersSent) res.status(500).json({ error: String(err.message || err) });
   }
 });
+
+// Book-level KDP compliance (page count + margin/gutter minimums) for the current options.
+function bookCompliance(opts, imageCount) {
+  const pages = opts.blankBacks ? imageCount * 2 : imageCount;
+  return {
+    pages,
+    requiredGutter: minGutterForPages(pages),
+    warnings: complianceWarnings({ pages, marginIn: opts.marginIn, gutterIn: opts.gutterIn }),
+  };
+}
 
 // Generate the interior PDF. Images are embedded in the exact order they are received.
 app.post('/api/generate', async (req, res) => {

@@ -37,11 +37,11 @@
         </label>
         <label>
           Outer margin (in)
-          <input type="number" id="marginIn" value="0.25" min="0.125" step="0.025" />
+          <input type="number" id="marginIn" value="0.25" min="0.25" step="0.025" />
         </label>
         <label>
           Gutter / spine margin (in)
-          <input type="number" id="gutterIn" value="0.375" min="0" step="0.025" />
+          <input type="number" id="gutterIn" value="0.375" min="0.375" step="0.025" />
         </label>
         <label class="checkbox">
           <input type="checkbox" id="blankBacks" checked />
@@ -54,6 +54,7 @@
     <section class="panel">
       <h2>3. Generate</h2>
       <p id="dpiSummary" class="dpi-summary"></p>
+      <ul id="complianceWarnings" class="warnings"></ul>
       <button id="generateBtn" class="primary" disabled>Generate interior PDF</button>
       <p id="status" class="status"></p>
       <div class="note">

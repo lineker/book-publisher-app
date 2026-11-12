@@ -49,6 +49,30 @@ Then open <http://localhost:3000>.
 
 Reference: [KDP Paperback Submission Guidelines](https://kdp.amazon.com/en_US/help/topic/G201857950/).
 
+## KDP spec rules the app checks
+
+These come from KDP's [Trim Size, Bleed, and Margins](https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6)
+page and are enforced as warnings before you generate (see `lib/kdp.js`):
+
+- **Page size** = trim size exactly (no-bleed interiors).
+- **Outside margin** (top/bottom/outer): at least **0.25 in**.
+- **Inside/gutter margin** grows with page count:
+
+  | Page count | Min gutter |
+  |------------|-----------|
+  | 24–150     | 0.375 in  |
+  | 151–300    | 0.5 in    |
+  | 301–500    | 0.625 in  |
+  | 501–700    | 0.75 in   |
+  | 701–828    | 0.875 in  |
+
+- **Page count**: minimum **24**, maximum **828** (8.5 × 8.5 allows up to 590).
+- **Image resolution**: at least **300 DPI** at the printed size.
+
+The margin is intentionally **asymmetric** (larger on the spine side). It looks offset in a flat
+PDF previewer, but the binding absorbs the extra spine margin, so the art reads as centered in the
+physical book.
+
 ## What this app does *not* do
 
 - Covers (use KDP Cover Creator).
