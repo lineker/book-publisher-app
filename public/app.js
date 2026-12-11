@@ -182,13 +182,17 @@ function baseForm() {
 }
 
 let analyzeToken = 0;
+let analyzeController = null;
 async function analyze() {
   if (state.items.length === 0) return;
   const token = ++analyzeToken;
+  if (analyzeController) analyzeController.abort();
+  analyzeController = new AbortController();
+  const signal = analyzeController.signal;
   const fd = baseForm();
   state.items.forEach((it) => fd.append('images', it.file, it.file.name));
   try {
-    const res = await fetch('/api/analyze', { method: 'POST', body: fd });
+    const res = await fetch('/api/analyze', { method: 'POST', body: fd, signal });
     const data = await res.json();
     if (token !== analyzeToken) return; // a newer analyze superseded this one
     // Map results back by order (server preserves upload order).
@@ -198,12 +202,15 @@ async function analyze() {
     state.warnings = data.warnings || [];
     render();
   } catch (err) {
+    if (err.name === 'AbortError') return;
     el.status.textContent = 'Could not analyze images: ' + err.message;
   }
 }
 
 el.generateBtn.addEventListener('click', async () => {
   if (state.items.length === 0) return;
+  // Cancel any in-flight analyze so it doesn't compete for memory/bandwidth.
+  if (analyzeController) { analyzeController.abort(); analyzeController = null; }
   el.generateBtn.disabled = true;
   el.status.textContent = 'Generating PDF…';
   const fd = baseForm();
@@ -219,7 +226,9 @@ el.generateBtn.addEventListener('click', async () => {
     const a = document.createElement('a');
     a.href = url;
     a.download = 'coloring-book-interior.pdf';
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
     el.status.textContent = '✓ Downloaded coloring-book-interior.pdf (also saved to the app\'s output/ folder).';
   } catch (err) {

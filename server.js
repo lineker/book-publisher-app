@@ -1,9 +1,13 @@
 // Local web server for the KDP coloring-book interior PDF generator.
+process.on('uncaughtException', (err) => console.error('Uncaught exception:', err));
+process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', err));
+
 import express from 'express';
 import multer from 'multer';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 
 import { analyze, effectiveDpi, isBelowMinDpi, MIN_DPI } from './lib/images.js';
 import { buildInteriorPdf } from './lib/pdf.js';
@@ -14,11 +18,17 @@ const PORT = process.env.PORT || 3000;
 const OUTPUT_DIR = join(__dirname, 'output');
 
 const app = express();
+const UPLOAD_TMP = join(tmpdir(), 'kdp-uploads');
+await mkdir(UPLOAD_TMP, { recursive: true });
+
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: multer.diskStorage({
+    destination: UPLOAD_TMP,
+    filename: (_req, _file, cb) => cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}`),
+  }),
   limits: {
     fileSize: 100 * 1024 * 1024, // 100MB per image
-    files: 1000, // up to 1000 pages
+    files: 1000,
     fieldSize: 10 * 1024 * 1024,
   },
 });
@@ -28,7 +38,10 @@ const upload = multer({
 // instead of surfacing as an unhandled request error. Returns the matched files or null.
 function receiveImages(req, res) {
   return new Promise((resolve) => {
-    upload.array('images')(req, res, (err) => {
+    let settled = false;
+    const finish = (err) => {
+      if (settled) return;
+      settled = true;
       if (err) {
         const code = err.code === 'LIMIT_FILE_SIZE' || err.code === 'LIMIT_FILE_COUNT' ? 413 : 400;
         const msg =
@@ -39,7 +52,9 @@ function receiveImages(req, res) {
         return resolve(null);
       }
       resolve(req.files || []);
-    });
+    };
+    req.on('error', finish);
+    upload.array('images')(req, res, finish);
   });
 }
 
@@ -59,15 +74,20 @@ function parseOptions(body) {
   };
 }
 
+async function cleanupFiles(files) {
+  await Promise.all((files || []).map((f) => rm(f.path, { force: true })));
+}
+
 // Analyze uploaded images and report DPI at the chosen trim, so the UI can warn before generating.
 app.post('/api/analyze', async (req, res) => {
+  const files = await receiveImages(req, res);
+  if (files === null) return;
   try {
-    const files = await receiveImages(req, res);
-    if (files === null) return; // error already sent
     const opts = parseOptions(req.body);
     const results = [];
     for (const f of files) {
-      const meta = await analyze(f.buffer);
+      const buffer = await readFile(f.path);
+      const meta = await analyze(buffer);
       // No-bleed: the image is printed inside the content box (trim minus margins/gutter).
       const printedW = opts.trim.wIn - 2 * opts.marginIn - opts.gutterIn;
       const printedH = opts.trim.hIn - 2 * opts.marginIn;
@@ -85,6 +105,8 @@ app.post('/api/analyze', async (req, res) => {
   } catch (err) {
     console.error(err);
     if (!res.headersSent) res.status(500).json({ error: String(err.message || err) });
+  } finally {
+    await cleanupFiles(files);
   }
 });
 
@@ -100,29 +122,32 @@ function bookCompliance(opts, imageCount) {
 
 // Generate the interior PDF. Images are embedded in the exact order they are received.
 app.post('/api/generate', async (req, res) => {
+  const files = await receiveImages(req, res);
+  if (files === null) return;
   try {
-    const files = await receiveImages(req, res);
-    if (files === null) return; // error already sent
     const opts = parseOptions(req.body);
     if (files.length === 0) {
       return res.status(400).json({ error: 'No images uploaded.' });
     }
-    const images = files.map((f) => ({ buffer: f.buffer }));
+    // Pass file paths; pdf builder reads each from disk one at a time to stay within memory.
+    const images = files.map((f) => ({ path: f.path, name: f.originalname }));
     const pdfBytes = await buildInteriorPdf(images, opts);
 
     await mkdir(OUTPUT_DIR, { recursive: true });
     const outPath = join(OUTPUT_DIR, 'coloring-book-interior.pdf');
     await writeFile(outPath, pdfBytes);
 
+    // Serve inline. The browser client saves it via a download anchor with the right
+    // filename; sending Content-Disposition: attachment here makes Chrome's download
+    // manager hijack the fetch() response stream, which rejects the client's res.blob()
+    // read as "Failed to fetch".
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader(
-      'Content-Disposition',
-      'attachment; filename="coloring-book-interior.pdf"'
-    );
     res.send(Buffer.from(pdfBytes));
   } catch (err) {
     console.error(err);
     if (!res.headersSent) res.status(500).json({ error: String(err.message || err) });
+  } finally {
+    await cleanupFiles(files);
   }
 });
 
