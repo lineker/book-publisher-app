@@ -8,3 +8,6 @@ npm-debug.log*
 
 # Source coloring-book images live on disk; large binaries bloat git history
 sample-pages/
+
+# Playwright MCP session output (logs, snapshots, generated PDFs)
+.playwright-mcp/
