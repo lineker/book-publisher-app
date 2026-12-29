@@ -125,7 +125,7 @@ el.spineIn.addEventListener('input', () => {
 el.generateBtn.addEventListener('click', async () => {
   if (!(slots.front && slots.back)) return;
   el.generateBtn.disabled = true;
-  el.status.textContent = 'Generating cover…';
+  const stopTimer = startTimer((t) => { el.status.textContent = `Generating cover… ${t}`; });
   const fd = new FormData();
   for (const [k, v] of params()) fd.append(k, v);
   fd.append('spineColor', el.spineColor.value);
@@ -135,7 +135,7 @@ el.generateBtn.addEventListener('click', async () => {
     const res = await fetch('/api/cover', { method: 'POST', body: fd });
     if (!res.ok) {
       const err = await res.json().catch(() => ({ error: res.statusText }));
-      throw new Error(err.error || 'Generation failed');
+      throw new Error(err.error || `Generation failed (HTTP ${res.status})`);
     }
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
@@ -148,10 +148,11 @@ el.generateBtn.addEventListener('click', async () => {
     document.body.appendChild(a);
     a.click();
     a.remove();
-    el.status.textContent = `✓ Downloaded coloring-book-cover.png (${res.headers.get('X-Cover-Size')} px).`;
+    el.status.textContent = `✓ Downloaded coloring-book-cover.png (${res.headers.get('X-Cover-Size')} px) — took ${stopTimer()}.`;
   } catch (err) {
-    el.status.textContent = '✗ ' + err.message;
+    el.status.textContent = `✗ ${err.message} (after ${stopTimer()})`;
   } finally {
+    stopTimer();
     el.generateBtn.disabled = false;
   }
 });

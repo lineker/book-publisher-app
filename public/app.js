@@ -212,14 +212,14 @@ el.generateBtn.addEventListener('click', async () => {
   // Cancel any in-flight analyze so it doesn't compete for memory/bandwidth.
   if (analyzeController) { analyzeController.abort(); analyzeController = null; }
   el.generateBtn.disabled = true;
-  el.status.textContent = 'Generating PDF…';
+  const stopTimer = startTimer((t) => { el.status.textContent = `Generating PDF… ${t}`; });
   const fd = baseForm();
   state.items.forEach((it) => fd.append('images', it.file, it.file.name));
   try {
     const res = await fetch('/api/generate', { method: 'POST', body: fd });
     if (!res.ok) {
       const err = await res.json().catch(() => ({ error: res.statusText }));
-      throw new Error(err.error || 'Generation failed');
+      throw new Error(err.error || `Generation failed (HTTP ${res.status})`);
     }
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
@@ -230,10 +230,11 @@ el.generateBtn.addEventListener('click', async () => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    el.status.textContent = '✓ Downloaded coloring-book-interior.pdf.';
+    el.status.textContent = `✓ Downloaded coloring-book-interior.pdf — took ${stopTimer()}.`;
   } catch (err) {
-    el.status.textContent = '✗ ' + err.message;
+    el.status.textContent = `✗ ${err.message} (after ${stopTimer()})`;
   } finally {
+    stopTimer();
     el.generateBtn.disabled = false;
   }
 });
