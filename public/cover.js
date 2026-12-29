@@ -148,7 +148,7 @@ el.generateBtn.addEventListener('click', async () => {
     document.body.appendChild(a);
     a.click();
     a.remove();
-    el.status.textContent = `✓ Downloaded coloring-book-cover.png (${res.headers.get('X-Cover-Size')} px, also saved to output/).`;
+    el.status.textContent = `✓ Downloaded coloring-book-cover.png (${res.headers.get('X-Cover-Size')} px).`;
   } catch (err) {
     el.status.textContent = '✗ ' + err.message;
   } finally {

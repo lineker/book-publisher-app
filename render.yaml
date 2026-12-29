@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: book-publisher-app
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_PASSWORD
+        sync: false # set the value in the Render dashboard
+      - key: SAVE_OUTPUT
+        value: "false" # ephemeral disk; the browser download is the only copy needed
+      - key: MAX_FILES
+        value: "60" # free instance has 512 MB RAM — keep books small
+      - key: MAX_FILE_MB
+        value: "30"

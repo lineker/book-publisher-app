@@ -35,8 +35,8 @@ Then open <http://localhost:3000>.
    - **Blank backs** — on by default; recommended for coloring books.
 4. Watch the **DPI badge** on each thumbnail. Green = 300 DPI or better. Red = too low; use a
    higher-resolution image or a smaller trim size.
-5. Click **Generate interior PDF**. It downloads `coloring-book-interior.pdf` and also saves a copy
-   to the app's `output/` folder.
+5. Click **Generate interior PDF**. It downloads `coloring-book-interior.pdf` (when run locally, a copy
+   is also saved to the app's `output/` folder).
 
 ## Cover page
 
@@ -47,7 +47,7 @@ Open <http://localhost:3000/cover.html> (or click the **Cover** tab).
    (page count × rate: B&W white 0.002252 in/page, B&W cream 0.0025, premium color 0.002347,
    standard color 0.002252).
 3. Pick a **spine color** and click **Generate cover image**. It downloads `coloring-book-cover.png`
-   (300 DPI, RGB) and saves a copy to `output/`.
+   (300 DPI, RGB); locally a copy is also saved to `output/`.
 
 Layout, measured from the left edge (8.5 × 8.5 in trim, 0.18016 in spine → **5230 × 2625 px**):
 
@@ -109,5 +109,21 @@ server.js        Express server + /api/analyze + /api/generate
 lib/pdf.js       buildInteriorPdf() — the PDF assembly
 lib/images.js    sharp helpers: dimensions, DPI math, normalize to embeddable PNG
 public/          browser UI (index.html, app.js, style.css)
-output/          generated PDFs
+output/          local copies of generated files (disable with SAVE_OUTPUT=false)
+render.yaml      Render Blueprint (free web service)
 ```
+
+## Deploy to Render (free tier)
+
+1. Push this repo to GitHub.
+2. In Render: **New → Blueprint**, pick the repo. `render.yaml` defines a free Node web service.
+3. When prompted, set **`APP_PASSWORD`**. The whole site then asks for a password (HTTP Basic; any
+   username). Leave it unset only for local use.
+4. Open the `onrender.com` URL and log in.
+
+Free-tier limits to know about: 512 MB RAM / 0.1 CPU, so keep books small (the Blueprint caps uploads
+at 60 images of 30 MB each); the service sleeps after 15 idle minutes and takes about a minute to wake;
+the disk is ephemeral, so nothing is kept between runs — download your files right away.
+
+Optional environment variables: `APP_PASSWORD`, `MAX_FILES` (default 1000), `MAX_FILE_MB`
+(default 100), `MAX_CONCURRENT_BUILDS` (default 1), `SAVE_OUTPUT` (default true).

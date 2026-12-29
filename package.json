@@ -4,6 +4,9 @@
   "description": "Generate print-ready interior PDFs for coloring books on Amazon KDP",
   "type": "module",
   "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "node server.js"
   },

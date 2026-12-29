@@ -230,7 +230,7 @@ el.generateBtn.addEventListener('click', async () => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    el.status.textContent = '✓ Downloaded coloring-book-interior.pdf (also saved to the app\'s output/ folder).';
+    el.status.textContent = '✓ Downloaded coloring-book-interior.pdf.';
   } catch (err) {
     el.status.textContent = '✗ ' + err.message;
   } finally {
