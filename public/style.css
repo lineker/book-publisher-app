@@ -116,3 +116,36 @@ main {
   margin-top: 16px; font-size: .82rem; color: var(--muted);
   background: #fbfbfc; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
 }
+
+/* --- page tabs ----------------------------------------------------------- */
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.tabs a {
+  padding: 6px 14px; border-radius: 8px; text-decoration: none; font-size: .88rem;
+  color: var(--muted); border: 1px solid var(--border); background: var(--panel);
+}
+.tabs a.active { color: #fff; background: var(--accent); border-color: var(--accent); }
+
+/* --- cover page ---------------------------------------------------------- */
+.cover-drops { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 10px; }
+.cover-drop { padding: 16px; }
+.cover-drop .slot-title { margin: 0 0 8px; font-weight: 600; }
+.cover-drop .slot-preview {
+  width: 100%; height: 220px; object-fit: contain; background: #fafbfc; border-radius: 6px; display: block;
+  margin-bottom: 8px;
+}
+.cover-drop .slot-empty { margin: 0; }
+
+.cover-diagram {
+  display: flex; height: 90px; margin-top: 12px; border: 1px solid var(--ink); border-radius: 4px; overflow: hidden;
+}
+.cover-diagram .seg { display: grid; place-items: center; text-align: center; font-size: .78rem; min-width: 0; }
+.cover-diagram .seg.bleed { background: repeating-linear-gradient(45deg, #fbe3e1, #fbe3e1 4px, #fff 4px, #fff 8px); }
+.cover-diagram .seg.back, .cover-diagram .seg.front { background: #eef3fe; }
+.cover-diagram .seg.spine {
+  min-width: 3px; border-left: 1px dashed var(--ink); border-right: 1px dashed var(--ink);
+}
+.cover-diagram small { color: var(--muted); }
+
+.cover-result {
+  display: block; width: 100%; margin-top: 14px; border: 1px solid var(--border); border-radius: 6px;
+}

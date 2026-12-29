@@ -38,13 +38,36 @@ Then open <http://localhost:3000>.
 5. Click **Generate interior PDF**. It downloads `coloring-book-interior.pdf` and also saves a copy
    to the app's `output/` folder.
 
+## Cover page
+
+Open <http://localhost:3000/cover.html> (or click the **Cover** tab).
+
+1. Drop a **back** image and a **front** image. Each is scaled to fill its panel plus bleed, then centre-cropped.
+2. Set the **spine width** in inches, or enter a **page count + paper type** to calculate it
+   (page count × rate: B&W white 0.002252 in/page, B&W cream 0.0025, premium color 0.002347,
+   standard color 0.002252).
+3. Pick a **spine color** and click **Generate cover image**. It downloads `coloring-book-cover.png`
+   (300 DPI, RGB) and saves a copy to `output/`.
+
+Layout, measured from the left edge (8.5 × 8.5 in trim, 0.18016 in spine → **5230 × 2625 px**):
+
+| Region      | Inches               |
+|-------------|----------------------|
+| Left bleed  | 0 – 0.125            |
+| Back panel  | 0.125 – 8.625        |
+| Spine       | 8.625 – 8.80516      |
+| Front panel | 8.80516 – 17.30516   |
+| Right bleed | 17.30516 – 17.43016  |
+
+Total width is `2 × 0.125 + 2 × trim width + spine`, so it changes with the spine width. The height is the trim height plus 0.25 in.
+
 ## Uploading to KDP
 
 1. In KDP, create a new **Paperback**.
 2. Under **Print Options**, choose the **same trim size** you used here (e.g. 8.5 × 8.5 in),
    **no bleed**, white paper.
 3. Upload this `coloring-book-interior.pdf` as your **manuscript / interior**.
-4. Design your **cover** separately with KDP's Cover Creator (this app does not make covers).
+4. Make your **cover** on the app's **Cover** page (see below).
 5. Always open the **KDP Print Previewer** and review every page before publishing.
 
 Reference: [KDP Paperback Submission Guidelines](https://kdp.amazon.com/en_US/help/topic/G201857950/).

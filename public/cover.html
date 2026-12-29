@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coloring Book → KDP Cover</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <nav class="tabs">
+      <a href="index.html">Interior PDF</a>
+      <a href="cover.html" class="active">Cover</a>
+    </nav>
+    <h1>Coloring Book → KDP Full-Wrap Cover</h1>
+    <p class="sub">Add your front and back art, set the spine width, and generate one print-ready 300 DPI cover image.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>1. Add front &amp; back images</h2>
+      <div class="cover-drops">
+        <div class="dropzone cover-drop" data-slot="back">
+          <p class="slot-title">Back cover</p>
+          <img class="slot-preview" alt="" hidden />
+          <p class="slot-empty">Drop image or <button type="button" class="link pick">browse</button></p>
+          <p class="hint slot-info"></p>
+          <input type="file" accept="image/*" hidden />
+        </div>
+        <div class="dropzone cover-drop" data-slot="front">
+          <p class="slot-title">Front cover</p>
+          <img class="slot-preview" alt="" hidden />
+          <p class="slot-empty">Drop image or <button type="button" class="link pick">browse</button></p>
+          <p class="hint slot-info"></p>
+          <input type="file" accept="image/*" hidden />
+        </div>
+      </div>
+      <p class="hint">Each image is scaled to fill its panel plus bleed, then centre-cropped. Keep text and faces at
+        least 0.25 in inside the trim edge, because the 0.125 in bleed is cut off.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Settings</h2>
+      <div class="settings">
+        <label>
+          Trim size
+          <select id="trim">
+            <option value="8.5x8.5" selected>8.5 × 8.5 in (square)</option>
+            <option value="8.5x11">8.5 × 11 in</option>
+            <option value="8x10">8 × 10 in</option>
+            <option value="6x9">6 × 9 in</option>
+          </select>
+        </label>
+        <label>
+          Spine width (in)
+          <input type="number" id="spineIn" value="0.18016" min="0" max="3" step="0.00001" />
+        </label>
+        <label>
+          …or calculate from page count
+          <input type="number" id="pages" placeholder="e.g. 80" min="1" step="1" />
+        </label>
+        <label>
+          Paper
+          <select id="paper">
+            <option value="white" selected>B&amp;W, white paper (0.002252 in/page)</option>
+            <option value="cream">B&amp;W, cream paper (0.0025 in/page)</option>
+            <option value="premium-color">Premium color (0.002347 in/page)</option>
+            <option value="standard-color">Standard color (0.002252 in/page)</option>
+          </select>
+        </label>
+        <label>
+          Spine color
+          <input type="color" id="spineColor" value="#ffffff" />
+        </label>
+      </div>
+      <p id="layoutInfo" class="pagecount"></p>
+      <div id="diagram" class="cover-diagram"></div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Generate</h2>
+      <button id="generateBtn" class="primary" disabled>Generate cover image</button>
+      <p id="status" class="status"></p>
+      <img id="result" class="cover-result" alt="Generated cover" hidden />
+      <div class="note">
+        <strong>Note:</strong> use the same trim size and page count as your interior. KDP's cover upload
+        accepts PDF, so convert this PNG (or use it in KDP's Cover Creator) and check it in the Print Previewer.
+      </div>
+    </section>
+  </main>
+
+  <script src="cover.js"></script>
+</body>
+</html>

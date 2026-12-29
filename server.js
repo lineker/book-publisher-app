@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { analyze, effectiveDpi, isBelowMinDpi, MIN_DPI } from './lib/images.js';
 import { buildInteriorPdf } from './lib/pdf.js';
 import { complianceWarnings, minGutterForPages } from './lib/kdp.js';
+import { buildCover, coverLayout, spineWidthForPages, SPINE_IN_PER_PAGE } from './lib/cover.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -36,7 +37,7 @@ const upload = multer({
 // Wrap multer so busboy/multer errors (e.g. "Unexpected end of form" when a browser
 // upload is interrupted, or a limit is exceeded mid-stream) are returned as clean JSON
 // instead of surfacing as an unhandled request error. Returns the matched files or null.
-function receiveImages(req, res) {
+function receiveImages(req, res, middleware = upload.array('images')) {
   return new Promise((resolve) => {
     let settled = false;
     const finish = (err) => {
@@ -51,10 +52,12 @@ function receiveImages(req, res) {
         if (!res.headersSent) res.status(code).json({ error: msg });
         return resolve(null);
       }
-      resolve(req.files || []);
+      // upload.fields() yields { field: [file] }; normalize to a flat array for cleanup.
+      const files = req.files || [];
+      resolve(Array.isArray(files) ? files : Object.values(files).flat());
     };
     req.on('error', finish);
-    upload.array('images')(req, res, finish);
+    middleware(req, res, finish);
   });
 }
 
@@ -150,6 +153,72 @@ app.post('/api/generate', async (req, res) => {
     await cleanupFiles(files);
   }
 });
+
+// Full-wrap cover: front + back art and a configurable spine, rendered as one 300 DPI PNG.
+const coverUpload = upload.fields([
+  { name: 'front', maxCount: 1 },
+  { name: 'back', maxCount: 1 },
+]);
+
+app.get('/api/cover/layout', (req, res) => {
+  const spine = resolveSpine(req.query);
+  if (spine.error) return res.status(400).json({ error: spine.error });
+  res.json({ ...coverLayout({ ...coverTrim(req.query), spineIn: spine.spineIn }), ...spine });
+});
+
+app.post('/api/cover', async (req, res) => {
+  const files = await receiveImages(req, res, coverUpload);
+  if (files === null) return;
+  try {
+    const front = req.files?.front?.[0];
+    const back = req.files?.back?.[0];
+    if (!front || !back) return res.status(400).json({ error: 'Upload both a front and a back image.' });
+
+    const spine = resolveSpine(req.body);
+    if (spine.error) return res.status(400).json({ error: spine.error });
+    const spineColor = /^#[0-9a-f]{6}$/i.test(req.body.spineColor || '') ? req.body.spineColor : '#ffffff';
+
+    const { png, layout } = await buildCover({
+      front: await readFile(front.path),
+      back: await readFile(back.path),
+      spineIn: spine.spineIn,
+      spineColor,
+      ...coverTrim(req.body),
+    });
+
+    await mkdir(OUTPUT_DIR, { recursive: true });
+    await writeFile(join(OUTPUT_DIR, 'coloring-book-cover.png'), png);
+
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('X-Cover-Size', `${layout.widthPx}x${layout.heightPx}`);
+    res.send(png);
+  } catch (err) {
+    console.error(err);
+    if (!res.headersSent) res.status(500).json({ error: String(err.message || err) });
+  } finally {
+    await cleanupFiles(files);
+  }
+});
+
+function coverTrim(src) {
+  const { wIn, hIn } = parseOptions(src).trim;
+  return { trimW: wIn, trimH: hIn };
+}
+
+// Spine width either given directly (spineIn) or derived from page count + paper type.
+function resolveSpine(src) {
+  if (src.pages != null && src.pages !== '') {
+    const pages = Number(src.pages);
+    const paper = SPINE_IN_PER_PAGE[src.paper] ? src.paper : 'white';
+    if (!Number.isFinite(pages) || pages <= 0) return { error: 'Page count must be a positive number.' };
+    return { spineIn: spineWidthForPages(pages, paper), pages, paper };
+  }
+  const spineIn = Number(src.spineIn);
+  if (!Number.isFinite(spineIn) || spineIn < 0 || spineIn > 3) {
+    return { error: 'Spine width must be between 0 and 3 inches.' };
+  }
+  return { spineIn };
+}
 
 app.listen(PORT, () => {
   console.log(`\n  Coloring Book PDF Generator`);
