@@ -15,3 +15,5 @@ services:
         value: "60" # free instance has 512 MB RAM — keep books small
       - key: MAX_FILE_MB
         value: "30"
+      - key: SHARP_CONCURRENCY
+        value: "1" # one libvips thread keeps peak memory down on the small instance

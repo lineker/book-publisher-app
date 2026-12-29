@@ -133,8 +133,7 @@ app.post('/api/analyze', async (req, res) => {
     const opts = parseOptions(req.body);
     const results = [];
     for (const f of files) {
-      const buffer = await readFile(f.path);
-      const meta = await analyze(buffer);
+      const meta = await analyze(f.path);
       // No-bleed: the image is printed inside the content box (trim minus margins/gutter).
       const printedW = opts.trim.wIn - 2 * opts.marginIn - opts.gutterIn;
       const printedH = opts.trim.hIn - 2 * opts.marginIn;
