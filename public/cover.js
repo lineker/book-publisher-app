@@ -187,7 +187,10 @@ el.generateBtn.addEventListener('click', async () => {
     document.body.appendChild(a);
     a.click();
     a.remove();
-    el.status.textContent = `✓ Downloaded coloring-book-cover.png (${res.headers.get('X-Cover-Size')} px) — took ${stopTimer()}.`;
+    const stripDrawn = stripEls.enabled.checked && [stripEls.publisher, stripEls.handle, stripEls.age].some((i) => i.value.trim());
+    el.status.textContent =
+      `✓ Downloaded coloring-book-cover.png (${res.headers.get('X-Cover-Size')} px) — took ${stopTimer()}. ` +
+      (stripDrawn ? 'Back-cover strip added.' : '⚠ No back-cover strip was added: it is off or all its text fields are empty.');
   } catch (err) {
     el.status.textContent = `✗ ${err.message} (after ${stopTimer()})`;
   } finally {
