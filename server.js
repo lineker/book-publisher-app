@@ -13,6 +13,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { analyze, effectiveDpi, isBelowMinDpi, MIN_DPI } from './lib/images.js';
 import { buildInteriorPdf } from './lib/pdf.js';
 import { complianceWarnings, minGutterForPages } from './lib/kdp.js';
+import { STRIP_DEFAULT_BG, STRIP_DEFAULT_FG } from './lib/strip.js';
 import { buildCover, coverLayout, spineWidthForPages, SPINE_IN_PER_PAGE } from './lib/cover.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -224,12 +225,15 @@ app.post('/api/cover', async (req, res) => {
     if (spine.error) return res.status(400).json({ error: spine.error });
     const spineColor = /^#[0-9a-f]{6}$/i.test(req.body.spineColor || '') ? req.body.spineColor : '#ffffff';
 
+    const strip = parseStrip(req.body);
+
     if (!(acquired = tryAcquireBuild())) return res.status(503).json({ error: BUSY_MESSAGE });
     const { png, layout } = await buildCover({
       front: await readFile(front.path),
       back: await readFile(back.path),
       spineIn: spine.spineIn,
       spineColor,
+      strip,
       ...coverTrim(req.body),
     });
 
@@ -246,6 +250,21 @@ app.post('/api/cover', async (req, res) => {
     await cleanupFiles(files);
   }
 });
+
+// Back-cover info strip options; null when disabled or every text field is empty.
+function parseStrip(body) {
+  if (!(body.stripEnabled === 'true' || body.stripEnabled === true)) return null;
+  const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const color = (v, fallback) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : fallback);
+  const strip = {
+    publisher: text(body.stripPublisher),
+    handle: text(body.stripHandle),
+    age: text(body.stripAge),
+    bg: color(body.stripBg, STRIP_DEFAULT_BG),
+    fg: color(body.stripFg, STRIP_DEFAULT_FG),
+  };
+  return strip.publisher || strip.handle || strip.age ? strip : null;
+}
 
 function coverTrim(src) {
   const { wIn, hIn } = parseOptions(src).trim;

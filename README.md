@@ -46,7 +46,11 @@ Open <http://localhost:3000/cover.html> (or click the **Cover** tab).
 2. Set the **spine width** in inches, or enter a **page count + paper type** to calculate it
    (page count × rate: B&W white 0.002252 in/page, B&W cream 0.0025, premium color 0.002347,
    standard color 0.002252).
-3. Pick a **spine color** and click **Generate cover image**. It downloads `coloring-book-cover.png`
+3. Optionally fill in the **back-cover strip**: publisher, Instagram handle and age range, plus strip and text
+   colors. It is drawn over the bottom of your back image (about 0.77 in tall, from the left edge to the spine fold),
+   with the text left-aligned so the lower-right corner stays clear for KDP's barcode. Empty fields are left out, and
+   long text shrinks to fit. Text is drawn from the bundled Nunito font (`assets/fonts`, SIL OFL), so it looks the same locally and on Render.
+4. Pick a **spine color** and click **Generate cover image**. It downloads `coloring-book-cover.png`
    (300 DPI, RGB); locally a copy is also saved to `output/`.
 
 Layout, measured from the left edge (8.5 × 8.5 in trim, 0.18016 in spine → **5230 × 2625 px**):

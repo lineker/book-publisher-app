@@ -78,7 +78,40 @@
     </section>
 
     <section class="panel">
-      <h2>3. Generate</h2>
+      <h2>3. Back-cover strip</h2>
+      <label class="check">
+        <input type="checkbox" id="stripEnabled" checked />
+        Add an info strip along the bottom of the back cover
+      </label>
+      <div class="settings" id="stripFields">
+        <label>
+          Publisher
+          <input type="text" id="stripPublisher" maxlength="60" placeholder="e.g. Faith Heroes League" />
+        </label>
+        <label>
+          Instagram handle
+          <input type="text" id="stripHandle" maxlength="60" placeholder="e.g. @cozybibleheroes" />
+        </label>
+        <label>
+          Age range
+          <input type="text" id="stripAge" maxlength="60" placeholder="e.g. Ages 4+" />
+        </label>
+        <label>
+          Strip color
+          <input type="color" id="stripBg" value="#fef5e6" />
+        </label>
+        <label>
+          Text color
+          <input type="color" id="stripFg" value="#1b1f6b" />
+        </label>
+      </div>
+      <p class="hint">The strip is drawn on top of your back image, from the left edge to the spine, and is about 0.77 in
+        tall. Leave a field empty to leave it out. Content stays left of the lower-right corner, where KDP places its
+        barcode.</p>
+    </section>
+
+    <section class="panel">
+      <h2>4. Generate</h2>
       <button id="generateBtn" class="primary" disabled>Generate cover image</button>
       <p id="status" class="status"></p>
       <img id="result" class="cover-result" alt="Generated cover" hidden />

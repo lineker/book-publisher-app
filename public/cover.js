@@ -120,6 +120,39 @@ el.spineIn.addEventListener('input', () => {
   refresh();
 });
 
+// --- back-cover strip -----------------------------------------------------
+
+const stripEls = {
+  enabled: document.getElementById('stripEnabled'),
+  publisher: document.getElementById('stripPublisher'),
+  handle: document.getElementById('stripHandle'),
+  age: document.getElementById('stripAge'),
+  bg: document.getElementById('stripBg'),
+  fg: document.getElementById('stripFg'),
+};
+const STRIP_KEY = 'coverStrip';
+
+// Remember the last values, since the same imprint is usually reused across books.
+try {
+  const saved = JSON.parse(localStorage.getItem(STRIP_KEY) || '{}');
+  for (const [k, input] of Object.entries(stripEls)) {
+    if (!(k in saved)) continue;
+    if (k === 'enabled') input.checked = !!saved[k];
+    else input.value = saved[k];
+  }
+} catch {}
+
+function syncStrip() {
+  const on = stripEls.enabled.checked;
+  document.getElementById('stripFields').style.opacity = on ? '' : '0.5';
+  for (const [k, input] of Object.entries(stripEls)) if (k !== 'enabled') input.disabled = !on;
+  const values = {};
+  for (const [k, input] of Object.entries(stripEls)) values[k] = k === 'enabled' ? input.checked : input.value;
+  try { localStorage.setItem(STRIP_KEY, JSON.stringify(values)); } catch {}
+}
+Object.values(stripEls).forEach((input) => input.addEventListener('input', syncStrip));
+syncStrip();
+
 // --- generate --------------------------------------------------------------
 
 el.generateBtn.addEventListener('click', async () => {
@@ -129,6 +162,12 @@ el.generateBtn.addEventListener('click', async () => {
   const fd = new FormData();
   for (const [k, v] of params()) fd.append(k, v);
   fd.append('spineColor', el.spineColor.value);
+  fd.append('stripEnabled', stripEls.enabled.checked);
+  fd.append('stripPublisher', stripEls.publisher.value);
+  fd.append('stripHandle', stripEls.handle.value);
+  fd.append('stripAge', stripEls.age.value);
+  fd.append('stripBg', stripEls.bg.value);
+  fd.append('stripFg', stripEls.fg.value);
   fd.append('front', slots.front, slots.front.name);
   fd.append('back', slots.back, slots.back.name);
   try {
